@@ -23,11 +23,12 @@
 - Use TDD framework for development
 
 ## Tech Stack
-- **Backend**: Spring Boot (latest version)
-- **Build Tool**: Gradle (latest version)
-- **JVM**: Latest version
-- **Database**: PostgreSQL
+- **Backend**: Spring Boot 3.5.6
+- **Build Tool**: Gradle with Java toolchain
+- **JVM**: Java 25
+- **Database**: PostgreSQL (Docker containerized)
 - **Migrations**: Flyway
+- **Template Engine**: Thymeleaf
 - **Frontend**: HTMX for dynamic updates without page reload
 - **UI Components**: Web Awesome
 

@@ -1,0 +1,46 @@
+<div style="overflow-x: auto;">
+    <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr style="background-color: #f8f9fa; border-bottom: 2px solid #dee2e6;">
+                <th style="padding: 12px; text-align: left;">Product</th>
+                <th style="padding: 12px; text-align: left;">Vendor</th>
+                <th style="padding: 12px; text-align: left;">Type</th>
+                <th style="padding: 12px; text-align: left;">Variants</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="product : ${products}" style="border-bottom: 1px solid #dee2e6;">
+                <td style="padding: 12px;">
+                    <strong th:text="${product.title}">Product Name</strong>
+                    <div style="font-size: 12px; color: #666; margin-top: 4px;" th:utext="${product.bodyHtml}"></div>
+                </td>
+                <td style="padding: 12px;" th:text="${product.vendor}">Vendor</td>
+                <td style="padding: 12px;" th:text="${product.productType}">Type</td>
+                <td style="padding: 12px;">
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                        <span th:each="variant : ${product.variants}"
+                              style="display: inline-block; padding: 4px 8px; background-color: #e9ecef; border-radius: 4px; font-size: 12px;">
+                            <span th:text="${variant.title}">Variant</span>
+                            <span th:if="${variant.available}" style="color: green;" title="Available">
+                                <i class="fa-solid fa-check"></i>
+                            </span>
+                            <span th:if="${!variant.available}" style="color: red;" title="Out of stock">
+                                <i class="fa-solid fa-xmark"></i>
+                            </span>
+                            <br/>
+                            <strong th:text="${variant.price}">Price</strong>
+                            <span th:if="${variant.compareAtPrice != null}"
+                                  style="text-decoration: line-through; color: #999; font-size: 11px;">
+                                <span th:text="${variant.compareAtPrice}"></span>
+                            </span>
+                        </span>
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div th:if="${#lists.isEmpty(products)}" style="padding: 20px; text-align: center; color: #666;">
+        No products found in the database.
+    </div>
+</div>
