@@ -10,6 +10,10 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.logging.Logger;
 
+/**
+ * Service responsible for synchronizing products from the Famme Shopify API.
+ * Runs once at application startup to fetch and store products with their variants.
+ */
 @Service
 public class ProductSyncService {
 
@@ -24,13 +28,17 @@ public class ProductSyncService {
         this.productRepository = productRepository;
     }
 
+    /**
+     * Synchronizes products from Famme API.
+     * Scheduled to run once at startup (initialDelay=0) and never again (fixedDelay=MAX_VALUE).
+     */
     @Scheduled(initialDelay = 0, fixedDelay = Long.MAX_VALUE)
     public void syncProducts() {
         try {
             logger.info("Fetching products from Famme API...");
             var response = restTemplate.getForObject(FAMME_API_URL, String.class);
-            var json = objectMapper.readTree(response);
-            var productsNode = json.get("products");
+            var jsonRoot = objectMapper.readTree(response);
+            var productsNode = jsonRoot.get("products");
 
             if (productsNode != null && productsNode.isArray()) {
                 logger.info("Found " + productsNode.size() + " products to sync");
@@ -46,12 +54,15 @@ public class ProductSyncService {
         }
     }
 
+    /**
+     * Parses and saves a product from JSON data, including all its variants.
+     */
     private void saveProduct(JsonNode productNode) {
         var product = new Product();
         product.setShopifyId(productNode.get("id").asLong());
         product.setTitle(productNode.get("title").asText());
 
-        // Set new fields
+        // Set optional product metadata
         if (productNode.has("vendor") && !productNode.get("vendor").isNull()) {
             product.setVendor(productNode.get("vendor").asText());
         }
@@ -64,14 +75,17 @@ public class ProductSyncService {
 
         var variantsNode = productNode.get("variants");
         if (variantsNode != null && variantsNode.isArray() && !variantsNode.isEmpty()) {
+            // Set product price from first variant
             var firstVariant = variantsNode.get(0);
             product.setPrice(new BigDecimal(firstVariant.get("price").asText()));
 
+            // Set product image from first variant's featured image
             var featuredImage = firstVariant.get("featured_image");
             if (featuredImage != null && !featuredImage.isNull()) {
                 product.setImageUrl(featuredImage.get("src").asText());
             }
 
+            // Parse all variants
             var variants = new ArrayList<ProductVariant>();
             for (var variantNode : variantsNode) {
                 var variant = new ProductVariant();
@@ -79,7 +93,7 @@ public class ProductSyncService {
                 variant.setPrice(new BigDecimal(variantNode.get("price").asText()));
                 variant.setAvailable(variantNode.get("available").asBoolean());
 
-                // Set compare_at_price if available
+                // Set compare-at price if available (used for showing discounts)
                 if (variantNode.has("compare_at_price") && !variantNode.get("compare_at_price").isNull()) {
                     variant.setCompareAtPrice(new BigDecimal(variantNode.get("compare_at_price").asText()));
                 }
